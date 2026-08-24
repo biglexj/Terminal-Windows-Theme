@@ -22,6 +22,10 @@ Esta es la lista completa de atajos de teclado, aliases y funciones personalizad
 | `bjdav` | `D:\Vídeos\DaVinci Resolve` | Proyectos de DaVinci Resolve. |
 | `bjyt` | `D:\Imágenes\YouTube` | Assets para YouTube. |
 | `bjmarca`| `D:\Imágenes\Proyectos\Marca` | Assets de marca personal. |
+| `aurora` | `D:\Proyectos\biglexj\Aurora---Blog` | Root del proyecto Aurora Blog. |
+| `aurora-frontend` | `D:\Proyectos\biglexj\Aurora---Blog\frontend` | Módulo frontend de Aurora Blog. |
+| `aurora-dev` | `frontend` + `bun dev` | Entra al módulo frontend y lanza el servidor aunque la sesión esté en otra carpeta. |
+| `aurora-pull` | `D:\Proyectos\biglexj\Aurora---Blog` + `git pull` | Actualiza el repositorio desde su root. |
 
 ---
 
@@ -36,8 +40,8 @@ Esta es la lista completa de atajos de teclado, aliases y funciones personalizad
 | `gp` | `git push` | 🚀 Cambios enviados al remoto. |
 | `gpl` | `git pull` | ⬇️ Cambios descargados del remoto. |
 | `bj-sync` | Sincroniza repositorio (`git pull`, `git add .`, `git commit`, `git push`) | ✅ Sincronización completa. |
-| `dev` | `bun run dev` (o script equivalente en el proyecto) | Inicia el servidor de desarrollo. |
-| `build` | `bun run build` | Compila el proyecto. |
+| `dev` | `bun run dev` (o script equivalente en el proyecto) | Inicia el servidor de desarrollo del proyecto actual. En Aurora, delega a `frontend`. |
+| `build` | `bun run build` | Compila el proyecto. En Aurora, delega a `frontend`. |
 | `start` | `bun start` | Inicia el proyecto en producción. |
 | `install` | `bun install` | Instala las dependencias. |
 
@@ -50,6 +54,7 @@ Esta es la lista completa de atajos de teclado, aliases y funciones personalizad
 | `aurora-start` | Inicia servicios de Aurora local | Ejecuta el script de inicio de servicios en Windows. |
 | `aurora-stop` | Detiene servicios de Aurora local | Ejecuta el script de parada de servicios en Windows. |
 | `aurora-check` | Verifica estado de los servicios (puertos) | Chequea el estado de puertos y servicios locales. |
+| `aurora-gemini-check` / `bun-gemini-check` | Verifica modelos Gemini | Ejecuta `bun run gemini-check` desde el root para resolver `backend/.env`. |
 | `aurora-backend` | Iniciar backend C# | Levanta la API del backend. |
 | `aurora-ely` | Iniciar servidor de Ely Intelligence | Inicia el motor principal de IA. |
 | `aurora-live` | Inicia sistema de Live Stream | Arranca el flujo de transmisión en vivo. |

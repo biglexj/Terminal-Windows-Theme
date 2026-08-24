@@ -130,6 +130,8 @@ function .... { Set-Location "..\..\.." }
 
 # Rutas específicas de Biglex J
 $Drive = "D:"
+$AuroraProjectRoot = Join-Path $Drive "Proyectos\biglexj\Aurora---Blog"
+$AuroraFrontendRoot = Join-Path $AuroraProjectRoot "frontend"
 function bjpro { Set-Location "$Drive\Proyectos" }
 function bjpros { Set-Location "$Drive\Proyectos\biglexj" }
 function bjdes { Set-Location "$Drive\Descargas" }
@@ -142,8 +144,14 @@ function bjdav { Set-Location "$Drive\Vídeos\DaVinci Resolve" }
 function bjyt { Set-Location "$Drive\Imágenes\YouTube" }
 function bjmarca { Set-Location "$Drive\Imágenes\Proyectos\Marca" }
 function docs { Set-Location "$Drive\Proyectos\biglexj\Docs" }
-function aurora { Set-Location "$Drive\Proyectos\biglexj\Aurora---Blog" }
-function aurora-dev { Set-Location "$Drive\Proyectos\biglexj\Aurora---Blog"; bun dev }
+function aurora { Set-Location $AuroraProjectRoot }
+function aurora-frontend { Set-Location $AuroraFrontendRoot }
+function aurora-dev { Set-Location $AuroraFrontendRoot; bun dev @args }
+function aurora-pull { Set-Location $AuroraProjectRoot; Write-Host "🔄 [1/6] Actualizando Superproyecto y 5 submódulos..." -ForegroundColor Cyan; git pull; git submodule sync --recursive; git submodule update --init --recursive; git submodule status --recursive }
+
+# ===========================
+# 🛠️ Utilidades de desarrollo
+# ===========================
 
 # ===========================
 # 🛠️ Utilidades de desarrollo
@@ -200,111 +208,61 @@ function bj-sync {
     Write-Host "✅ Sincronización completa" -ForegroundColor Green
 }
 
-# NPM/PNPM shortcuts
+# Bun shortcuts
 function dev { bun run dev }
 function build { bun run build }
 function start { bun start }
 function install { bun install }
 
 # ===========================
-# ?? Aurora - Comandos del Servidor
+# 🌐 Aurora - Comandos del Servidor
 # ===========================
 
 $AuroraServer  = "biglexj@192.168.1.251"
 $AuroraScripts = "/var/www/aurora-blog/scripts/server"
 
 # --- Windows (local) ---
-function aurora-start   { & "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\server\start_services.ps1" }
-function aurora-stop    { & "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\server\stop_services.ps1" }
-function aurora-check   { bun "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\check-services.ts" }
-function aurora-backend    { & "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\server\start_backend_cs.ps1" }
-function aurora-live       { & "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\server\start_live.ps1" }
-function aurora-voz        { & "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\server\start_voz_ely.ps1" }
-function aurora-ely        { & "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\server\start_ely_core.ps1" }
-function aurora-voice      { & "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\server\start_ely_intelligence.ps1" }
-function aurora-voice-stop { & "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\server\stop_ely_intelligence.ps1" }
-
-# --- Linux (remoto / port check) ---
-function aurora-check-linux {
-    bun "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\check-services.ts" "192.168.1.251"
+function aurora-start   { & "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\server\aurora-start.ps1" @args }
+function aurora-stop    { & "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\server\aurora-stop.ps1"  @args }
+function aurora-backend { Push-Location "$Drive\Proyectos\biglexj\Aurora---Blog\backend"; try { cargo run } finally { Pop-Location } }
+function aurora-build   { & "$Drive\Proyectos\biglexj\Aurora---Blog\scripts\server\aurora-build.ps1" @args }
+function aurora-check {
+    Push-Location $AuroraProjectRoot
+    try { bun run check @args }
+    finally { Pop-Location }
 }
-function aurora-start-linux { ssh -t $AuroraServer "bash $AuroraScripts/aurora-start.sh $args" }
-function aurora-stop-linux  { ssh -t $AuroraServer "bash $AuroraScripts/aurora-stop.sh $args" }
-function aurora-pull-linux  { ssh -t $AuroraServer "bash $AuroraScripts/aurora-pull.sh $args" }
-function aurora-ssh         { ssh -t $AuroraServer }
-
-function aurora-deploy {
-    param([string]$message = "")
-
-    # Si no pasaron mensaje, pedir uno
-    if (-not $message) {
-        $message = Read-Host "`n📝 Commit message"
-        if (-not $message) {
-            Write-Host "❌ Commit message vacío. Operación cancelada." -ForegroundColor Red
-            return
-        }
-    }
-
-    $AuroraRoot = "$Drive\Proyectos\biglexj\Aurora---Blog"
-
-    Write-Host ""
-    Write-Host "🚀 Aurora Deploy" -ForegroundColor Cyan
-    Write-Host ("─" * 45) -ForegroundColor DarkGray
-    Write-Host "  📁 $AuroraRoot" -ForegroundColor DarkGray
-
-    Push-Location $AuroraRoot
-
-    try {
-        # 1. Stage
-        Write-Host "  [1/4] Staging todos los cambios..." -ForegroundColor Gray
-        git add .
-
-        # 2. Commit
-        Write-Host "  [2/4] Commit: $message" -ForegroundColor Gray
-        $commitResult = git commit -m $message 2>&1
-        if ($LASTEXITCODE -ne 0) {
-            Write-Host "  ⚠  Nada que commitear o ya estaba commiteado." -ForegroundColor Yellow
-        } else {
-            Write-Host "  ✅ Commit creado" -ForegroundColor Green
-        }
-
-        # 3. Push
-        Write-Host "  [3/4] Pushing a GitHub..." -ForegroundColor Gray
-        git push
-        if ($LASTEXITCODE -ne 0) {
-            Write-Host "  ❌ Push fallido. Revisa la conexión o conflictos." -ForegroundColor Red
-            return
-        }
-        Write-Host "  ✅ Push exitoso" -ForegroundColor Green
-
-        # 4. Pull en servidor Linux
-        Write-Host "  [4/4] Pull en servidor Linux ($AuroraServer)..." -ForegroundColor Gray
-        ssh -t $AuroraServer "cd /var/www/aurora-blog && git pull"
-
-        Write-Host ("─" * 45) -ForegroundColor DarkGray
-        Write-Host "  ✅ Deploy completo`n" -ForegroundColor Green
-    }
-    finally {
-        Pop-Location
-    }
+function aurora-gemini-check {
+    Push-Location $AuroraProjectRoot
+    try { bun run gemini-check @args }
+    finally { Pop-Location }
 }
-
-# --- Aliases de compatibilidad ---
-Set-Alias -Name start-aurora     -Value aurora-start     -Option AllScope
-Set-Alias -Name stop-aurora      -Value aurora-stop      -Option AllScope
-Set-Alias -Name check-aurora     -Value aurora-check     -Option AllScope
-Set-Alias -Name backend          -Value aurora-backend   -Option AllScope
-Set-Alias -Name live             -Value aurora-live      -Option AllScope
-Set-Alias -Name vozely           -Value aurora-voz       -Option AllScope
+function bun-gemini-check { aurora-gemini-check @args }
+function gemini-check { aurora-gemini-check @args }
 Set-Alias -Name ely-core         -Value aurora-ely       -Option AllScope
 Set-Alias -Name ely-intelligence -Value aurora-voice     -Option AllScope
 Set-Alias -Name voice-ely        -Value aurora-voice     -Option AllScope
 Set-Alias -Name voice-ely-stop   -Value aurora-voice-stop -Option AllScope
-Set-Alias -Name server           -Value aurora-ssh       -Option AllScope
 
+# --- Linux (remoto via SSH) ---
+function aurora-ssh {
+    if ($args.Count -eq 0) {
+        ssh -t $AuroraServer
+    } else {
+        ssh -t $AuroraServer $args
+    }
+}
+function aurora-start-linux { ssh -t $AuroraServer "bash $AuroraScripts/aurora-start.sh $args" }
+function aurora-stop-linux  { ssh -t $AuroraServer "bash $AuroraScripts/aurora-stop.sh $args" }
+function aurora-pull-linux  { ssh -t $AuroraServer "bash $AuroraScripts/aurora-pull.sh $args" }
+function aurora-check-linux { ssh -t $AuroraServer 'export PATH="$HOME/.bun/bin:$HOME/.local/bin:$PATH"; bun run /var/www/aurora-blog/scripts/check-services.ts' }
+
+Set-Alias -Name server           -Value aurora-ssh       -Option AllScope
+Set-Alias -Name build-aurora     -Value aurora-build     -Option AllScope
 
 # --- PRODUCCIÓN ---
 function new-project { python "$Drive\Proyectos\biglexj\Scripts\creacion\new_project.py" @args }
+function Initialize-ProjectDocs { python "$Drive\Proyectos\biglexj\Scripts\creacion\init_project_docs.py" @args }
+Set-Alias -Name "init-docs" -Value Initialize-ProjectDocs
 
 # ===========================
 # 🎨 UTILIDADES CREATIVAS
@@ -735,7 +693,10 @@ function Show-Help {
     Write-Host "  bjyt         → Ir a D:\Imágenes\YouTube" -ForegroundColor Gray
     Write-Host "  bjmarca      → Ir a D:\Imágenes\Proyectos\Marca" -ForegroundColor Gray
     Write-Host "  docs         → Abrir la biblioteca de documentación" -ForegroundColor Gray
-    Write-Host "  aurora       → Ir al proyecto Aurora Blog" -ForegroundColor Gray
+    Write-Host "  aurora          → Ir al root del proyecto Aurora Blog" -ForegroundColor Gray
+    Write-Host "  aurora-frontend → Ir al módulo frontend de Aurora Blog" -ForegroundColor Gray
+    Write-Host "  aurora-dev      → Entrar al frontend y lanzar bun dev" -ForegroundColor Gray
+    Write-Host "  aurora-pull     → Ir al root de Aurora Blog + git pull" -ForegroundColor Gray
     Write-Host "  bgm          → Abrir biblioteca de música de fondo" -ForegroundColor Gray
 
     Write-Host "`n🛠️  DESARROLLO" -ForegroundColor Yellow
@@ -745,7 +706,7 @@ function Show-Help {
     Write-Host "  gp           → Subir cambios al repositorio remoto" -ForegroundColor Gray
     Write-Host "  gpl          → Descargar cambios del repositorio remoto" -ForegroundColor Gray
     Write-Host "  bj-sync      → Sincronizar repositorio (pull, add, commit, push)" -ForegroundColor Gray
-    Write-Host "  dev          → Ejecutar modo desarrollo (bun run dev)" -ForegroundColor Gray
+    Write-Host "  dev          → Ejecutar modo desarrollo del proyecto actual (bun run dev)" -ForegroundColor Gray
     Write-Host "  build        → Compilar proyecto (bun run build)" -ForegroundColor Gray
     Write-Host "  start        → Iniciar proyecto (bun start)" -ForegroundColor Gray
     Write-Host "  install      → Instalar dependencias (bun install)" -ForegroundColor Gray
@@ -764,6 +725,7 @@ function Show-Help {
     Write-Host "  crear-est-python → Crear estructura de proyecto Python" -ForegroundColor Gray
     Write-Host "  crear-est-html   → Crear estructura de proyecto HTML/JS/CSS" -ForegroundColor Gray
     Write-Host "  crear-est-backend→ Crear estructura de proyecto Express/TS/Supabase" -ForegroundColor Gray
+    Write-Host "  init-docs         → Inicializar documentos y .agents/rules del proyecto actual" -ForegroundColor Gray
     Write-Host "  yt-notion-sync   → Sincronizar estadísticas de YouTube con Notion" -ForegroundColor Gray
     Write-Host "  clonar       → Alias de clonar-est" -ForegroundColor Gray
     Write-Host "  renombrar    → Alias de renombrar-it" -ForegroundColor Gray
@@ -776,6 +738,8 @@ function Show-Help {
     Write-Host "  start-aurora     → Iniciar servicios de Aurora" -ForegroundColor Gray
     Write-Host "  stop-aurora      → Detener servicios de Aurora" -ForegroundColor Gray
     Write-Host "  check-aurora     → Verificar estado de los servicios (puertos)" -ForegroundColor Gray
+    Write-Host "  bun-gemini-check → Verificar modelos Gemini disponibles" -ForegroundColor Gray
+    Write-Host "  build-aurora     → Compilar servicios de Aurora (6 backends, menú interactivo)" -ForegroundColor Gray
     Write-Host "  backend          → Iniciar backend C# (puerto 5000)" -ForegroundColor Gray
     Write-Host "  live             → Iniciar sistema de Live Stream (puerto 5050)" -ForegroundColor Gray
     Write-Host "  vozely           → Iniciar motor de voz con IA XTTS (puerto 6000)" -ForegroundColor Gray
@@ -804,21 +768,22 @@ function Show-Help {
     Write-Host "`n🛤️  PATH & ENTORNO" -ForegroundColor Yellow
     Write-Host "📁 NAVEGACIÓN" -ForegroundColor Yellow
     Write-Host "  .., ..., bjpro, bjpros, bjdes, bjdoc, bjimg, bjmus, bjvid," -ForegroundColor Gray
-    Write-Host "  bjass, bjdav, bjyt, bjmarca, docs, aurora, bgm" -ForegroundColor Gray
+    Write-Host "  bjass, bjdav, bjyt, bjmarca, docs, aurora, aurora-frontend, bgm" -ForegroundColor Gray
 
     Write-Host "🛠️  DESARROLLO" -ForegroundColor Yellow
-    Write-Host "  gs, ga, gc, gp, gpl, bj-sync, dev, build, start, install" -ForegroundColor Gray
+    Write-Host "  gs, ga, gc, gp, gpl, bj-sync, aurora-dev, dev, build, start, install" -ForegroundColor Gray
 
     Write-Host "`n📌 SCRIPTS" -ForegroundColor Yellow
     Write-Host "  clonar-est, crear-sub, renombrar-it, sfx-gen, wav2flac, undo-org, screaming," -ForegroundColor Gray
     Write-Host "  metadata-extract, metadata-merge, metadata-sync, yt-notion-sync," -ForegroundColor Gray
     Write-Host "  crear-est-python, crear-est-html, crear-est-backend" -ForegroundColor Gray
+    Write-Host "  init-docs (documentos y reglas del proyecto actual)" -ForegroundColor Gray
 
     Write-Host "`n🎬 PRODUCCIÓN" -ForegroundColor Yellow
     Write-Host "  new-project" -ForegroundColor Gray
 
     Write-Host "`n🤖 ELY INTELLIGENCE" -ForegroundColor Yellow
-    Write-Host "  start-aurora, stop-aurora, check-aurora, backend, live, vozely," -ForegroundColor Gray
+    Write-Host "  start-aurora, stop-aurora, check-aurora, build-aurora, bun-gemini-check, backend, live, vozely," -ForegroundColor Gray
     Write-Host "  ely-core, ely-intelligence (voice-ely)" -ForegroundColor Gray
 
     Write-Host "`n🎨 CREATIVIDAD" -ForegroundColor Yellow
@@ -853,7 +818,7 @@ function Show-Aliases {
 
     Write-Host "`n>> NAVEGACION" -ForegroundColor Yellow
     Write-Host "  .., ..., bjpro, bjpros, bjdes, bjdoc, bjimg, bjmus, bjvid" -ForegroundColor Gray
-    Write-Host "  bjass, bjdav, bjyt, bjmarca, docs, aurora" -ForegroundColor Gray
+    Write-Host "  bjass, bjdav, bjyt, bjmarca, docs, aurora, aurora-frontend, aurora-dev" -ForegroundColor Gray
 
     Write-Host "`n>> GIT" -ForegroundColor Yellow
     Write-Host "  gs, ga, gc, gp, gpl, bj-sync" -ForegroundColor Gray
@@ -861,6 +826,9 @@ function Show-Aliases {
 
     Write-Host "`n>> AURORA SERVER (Windows)" -ForegroundColor Yellow
     Write-Host "  aurora-start     aurora-stop         aurora-check" -ForegroundColor Gray
+    Write-Host "  aurora-gemini-check / bun-gemini-check  → verificar modelos Gemini" -ForegroundColor Gray
+    Write-Host "  aurora-build / build-aurora  → compilar 6 backends" -ForegroundColor Gray
+    Write-Host "  aurora-pull      → cd al proyecto + git pull" -ForegroundColor Gray
     Write-Host "  aurora-backend   aurora-live         aurora-voz" -ForegroundColor Gray
     Write-Host "  aurora-ely       aurora-voice        aurora-voice-stop" -ForegroundColor Gray
 
@@ -870,7 +838,7 @@ function Show-Aliases {
     Write-Host "  aurora-ssh   (alias: server)" -ForegroundColor Gray
 
     Write-Host "`n>> DEV" -ForegroundColor Yellow
-    Write-Host "  dev, build, start, install   (bun)" -ForegroundColor Gray
+    Write-Host "  aurora-dev, dev, build, start, install   (bun)" -ForegroundColor Gray
     Write-Host "  touch, ports, services, my-ip" -ForegroundColor Gray
 
     Write-Host "`n>> SISTEMA" -ForegroundColor Yellow
@@ -927,6 +895,23 @@ function Crear-Estructura-Backend { & "$Drive\Proyectos\biglexj\Scripts\Estructu
 # --- YouTube & Notion ---
 function Sync-YoutubeNotion { python "$Drive\Proyectos\biglexj\Scripts\YouTube-Subs\youtube_notion_sync.py" @args }
 
+# === codex-go MANAGED ALIASES ===
+# Fuente del fork: D:\Proyectos\biglexj\codex-go\
+# 'codex-go' se resuelve primero como función (GUI) por precedence sobre el .exe en PATH.
+function codex-go {
+    $gui = "D:\Proyectos\biglexj\codex-go\codex-go.ps1"
+    if (-not (Test-Path $gui)) {
+        Write-Host "[codex-go] GUI no encontrada en $gui" -ForegroundColor Red
+        return
+    }
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File $gui
+}
+# cg: atajo corto
+Set-Alias -Name cg -Value codex-go -Force
+# ocgo: atajo al binario (compatible con scripts que esperan 'ocgo')
+function ocgo { & "D:\Proyectos\biglexj\codex-go\bin\codex-go.exe" @args }
+# === END codex-go MANAGED ALIASES ===
+
 # --- ALIASES ---
 Set-Alias -Name "clonar-est" -Value Clonar-Estructura
 Set-Alias -Name "crear-sub"  -Value Crear-Subcarpetas
@@ -967,10 +952,4 @@ Import-Module -Name Microsoft.WinGet.CommandNotFound
 # ===========================
 # 🚀 [SERVERS] Conexión Servidor
 # ===========================
-function server {
-    if ($args.Count -eq 0) {
-        ssh -t biglexj@192.168.1.251
-    } else {
-        ssh -t biglexj@192.168.1.251 $args
-    }
-}
+# Redundant 'server' function removed to prevent alias conflicts, aurora-ssh acts as the primary SSH entry point.
