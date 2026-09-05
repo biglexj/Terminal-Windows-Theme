@@ -149,6 +149,20 @@ function aurora-frontend { Set-Location $AuroraFrontendRoot }
 function aurora-dev { Set-Location $AuroraFrontendRoot; bun dev @args }
 function aurora-pull { Set-Location $AuroraProjectRoot; Write-Host "🔄 [1/6] Actualizando Superproyecto y 5 submódulos..." -ForegroundColor Cyan; git pull; git submodule sync --recursive; git submodule update --init --recursive; git submodule status --recursive }
 
+# Prisma Upscaler (AI Image Super-Resolution & Batch Processing)
+$PrismaUpscalerRoot = Join-Path $Drive "Proyectos\biglexj\prisma-upscaler"
+$env:PRISMA_UPSCALER_URL = "http://192.168.1.251:8085"
+function upscaler { Set-Location $PrismaUpscalerRoot }
+function upscale {
+    param([Parameter(ValueFromRemainingArguments = $true)]$ArgsList)
+    $bin = "D:\Proyectos\biglexj\prisma-upscaler\bin\upscale.exe"
+    if (Test-Path $bin) {
+        & $bin @ArgsList
+    } else {
+        prisma-upscaler-cli @ArgsList
+    }
+}
+
 # ===========================
 # 🛠️ Utilidades de desarrollo
 # ===========================
