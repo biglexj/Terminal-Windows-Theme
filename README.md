@@ -81,3 +81,7 @@ Para ver la lista completa de comandos rápidos, utilidades de Git, utilidades d
   ```powershell
   Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
   ```
+### Error porque se descargo externamente
+  ```powershell
+Get-ChildItem "D:\Proyectos\4. Temas\2. Windows\Terminal Windows" -Recurse -Filter "*.ps1" -File | Unblock-File
+  ```
