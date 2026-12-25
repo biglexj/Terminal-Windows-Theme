@@ -8,6 +8,7 @@ $script:BiglexModules = @(
     'Modules/00-rutas.ps1',
     'Modules/10-apariencia.ps1',
     'Modules/20-navegacion.ps1',
+    'Modules/25-proyectos.ps1',
     'Modules/30-desarrollo.ps1',
     'Managed/aurora.ps1',
     'Modules/40-aurora-ssh.ps1',

@@ -14,14 +14,10 @@ function bjass { Set-Location "$Drive\Assets" }
 function bjdav { Set-Location "$Drive\Vídeos\DaVinci Resolve" }
 function bjyt { Set-Location "$Drive\Imágenes\YouTube" }
 function bjmarca { Set-Location "$Drive\Imágenes\Proyectos\Marca" }
-function docs { Set-Location "$Drive\Proyectos\biglexj\Docs" }
-# --- Navegación rápida Aurora ---
-function aurora-frontend-cd { Set-Location $AuroraFrontendRoot }
-function aurora-backend-cd  { Set-Location (Join-Path $AuroraProjectRoot "backend") }
-function aurora-hub-cd      { Set-Location (Join-Path $AuroraProjectRoot "AuroraHub") }
 
-# Prisma Upscaler
-function upscaler { Set-Location $PrismaUpscalerRoot }
+# Los alias de proyectos (Aurora, Prisma, Lienzo, docs, upscaler, etc.) viven en Modules/25-proyectos.ps1
+
+# Prisma Upscaler CLI
 function upscale {
     param([Parameter(ValueFromRemainingArguments = $true)]$ArgsList)
     $bin = (Join-Path $PrismaUpscalerRoot "bin\upscale.exe")

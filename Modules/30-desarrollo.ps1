@@ -1,4 +1,4 @@
-﻿# Git y Bun en cualquier repositorio.
+# Git y Bun en cualquier repositorio.
 function touch {
     param([string]$Path)
     if (!(Test-Path $Path)) {
@@ -58,3 +58,24 @@ function dev { bun run dev @args }
 function build { bun run build @args }
 function start { bun start @args }
 function bun-install { bun install @args }
+
+# Versiones del ecosistema: actualiza el catálogo, sin publicar aplicaciones.
+function Update-EcosystemApps {
+    [CmdletBinding()]
+    param(
+        [string[]]$App,
+        [switch]$Check,
+        [string]$ReportPath
+    )
+    $auditScript = Join-Path $BiglexProjectsRoot 'Scripts/scripts/audit-ecosystem.ps1'
+    if (-not (Test-Path -LiteralPath $auditScript)) {
+        $auditScript = Join-Path $BiglexProjectsRoot 'Scripts/audit-ecosystem.ps1'
+    }
+    if (-not (Test-Path -LiteralPath $auditScript)) {
+        throw "No se encontró el auditor de apps: $auditScript"
+    }
+    $options = @{ UpdateCatalog = -not $Check }
+    if ($App) { $options.App = $App }
+    if ($ReportPath) { $options.ReportPath = $ReportPath }
+    & $auditScript @options
+}

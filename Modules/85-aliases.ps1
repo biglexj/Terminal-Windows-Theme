@@ -1,5 +1,6 @@
 ﻿# Alias no generados. Edítalos aquí; comandos administrados quedan en Managed/.
 Set-Alias -Name bi -Value bun-install
+Set-Alias -Name update-apps -Value Update-EcosystemApps
 Set-Alias -Name server           -Value aurora-ssh       -Option AllScope
 Set-Alias -Name build-aurora     -Value aurora-build     -Option AllScope
 Set-Alias -Name "init-docs" -Value Initialize-ProjectDocs

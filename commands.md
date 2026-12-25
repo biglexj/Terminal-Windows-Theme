@@ -31,6 +31,13 @@ Esta es la lista completa de atajos de teclado, aliases y funciones personalizad
 
 ## 🛠️ Utilidades de Desarrollo
 
+`update-apps` consulta las releases con tu sesión de GitHub CLI y actualiza el
+catálogo del ecosistema. No publica ni instala apps. `update-apps -Check` solo
+informa; `update-apps -App luna-fetch` limita la consulta a una app.
+El atajo global **Ctrl+Alt+Shift+U** abre la actualización en Windows Terminal
+y mantiene visible el resultado. En terminales abiertas, ejecutar `update-profile`
+una vez para cargar el alias nuevo.
+
 | Comando | Acción | Feedback |
 |---------|--------|----------|
 | `touch <nombre>` | Crea un archivo si no existe, o actualiza su fecha de modificación. | ✅ / 🔄 |
